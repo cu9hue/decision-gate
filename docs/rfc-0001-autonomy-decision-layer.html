@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RFC 0001: Autonomy and Decision Layer Across bloom, apo, second-brain, and liquid-core</title>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --surface-muted: #f4f3ee;
+      --ink: #18181b;
+      --ink-secondary: #52525b;
+      --ink-muted: #71717a;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --new-fill: #ecfdf5;
+      --new-border: #10b981;
+      --new-ink: #065f46;
+      --warn-fill: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-ink: #92400e;
+      --danger-fill: #fef2f2;
+      --danger-border: #ef4444;
+      --danger-ink: #991b1b;
+      --radius: 10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      padding: 40px 20px 80px;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 8px;
+      font-weight: 600;
+    }
+
+    h1 {
+      font-size: clamp(1.75rem, 3vw, 2.35rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin: 0 0 18px;
+      font-weight: 700;
+    }
+
+    h2 {
+      font-size: 1.45rem;
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+      margin: 44px 0 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-weight: 700;
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      line-height: 1.35;
+      margin: 28px 0 10px;
+      font-weight: 650;
+      color: var(--ink);
+    }
+
+    p {
+      margin: 0 0 14px;
+      color: var(--ink);
+    }
+
+    ul, ol {
+      margin: 0 0 16px;
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.88em;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+
+    strong {
+      font-weight: 650;
+    }
+
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      font-size: 0.92rem;
+    }
+
+    .meta-table th,
+    .meta-table td {
+      text-align: left;
+      padding: 10px 14px;
+      border-right: 1px solid var(--border);
+    }
+
+    .meta-table th:last-child,
+    .meta-table td:last-child {
+      border-right: none;
+    }
+
+    .meta-table th {
+      background: var(--surface-muted);
+      color: var(--ink-muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toc {
+      margin: 24px 0 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 0.9rem;
+    }
+
+    .toc a {
+      color: var(--ink-secondary);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+    }
+
+    .toc a:hover {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 18px 0 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      font-size: 0.93rem;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      text-align: left;
+      vertical-align: top;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    table.data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.data-table th {
+      background: var(--surface-muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+      font-weight: 650;
+    }
+
+    .callout {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 16px 0 20px;
+      font-size: 0.94rem;
+      color: var(--ink);
+    }
+
+    figure.diagram {
+      margin: 22px 0 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px 14px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    figure.diagram svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    figcaption {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+    }
+
+    .table-caption {
+      margin: 6px 0 22px;
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-yes {
+      background: var(--new-fill);
+      color: var(--new-ink);
+      border: 1px solid #a7f3d0;
+    }
+
+    .badge-no {
+      background: var(--danger-fill);
+      color: var(--danger-ink);
+      border: 1px solid #fecaca;
+    }
+
+    .badge-partial {
+      background: var(--warn-fill);
+      color: var(--warn-ink);
+      border: 1px solid #fde68a;
+    }
+
+    .alt-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .alt-card h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+    }
+
+    .alt-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    footer {
+      margin-top: 56px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    @media (max-width: 680px) {
+      body {
+        padding: 20px 14px 56px;
+      }
+      .meta-table,
+      table.data-table {
+        font-size: 0.84rem;
+      }
+      .meta-table th,
+      .meta-table td,
+      table.data-table th,
+      table.data-table td {
+        padding: 8px 10px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      figure.diagram,
+      .alt-card {
+        break-inside: avoid;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body class="light">
+  <main>
+    <header>
+      <p class="eyebrow">Request for Comments</p>
+      <h1>RFC 0001: Autonomy and Decision Layer Across bloom, apo, second-brain, and liquid-core</h1>
+      <table class="meta-table">
+        <thead>
+          <tr>
+            <th>Status</th>
+            <th>Author</th>
+            <th>Reviewers</th>
+            <th>Date</th>
+            <th>Stack</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Draft</td>
+            <td>Polina B.</td>
+            <td>Initial Design Review</td>
+            <td>2026-12-21</td>
+            <td>Rust service + TypeScript web UI</td>
+          </tr>
+        </tbody>
+      </table>
+      <nav class="toc" aria-label="Sections">
+        <a href="#what">1. What</a>
+        <a href="#why">2. Why</a>
+        <a href="#design">3. Design</a>
+        <a href="#alternatives">4. Alternatives considered</a>
+        <a href="#risks">5. Risks</a>
+        <a href="#open-questions">6. Open questions</a>
+      </nav>
+    </header>
+
+    <!-- ============================================================ -->
+    <!-- 1. WHAT -->
+    <!-- ============================================================ -->
+    <section id="what">
+      <h2>1. What</h2>
+      <p>
+        This RFC proposes a thin <strong>Decision Service</strong> in Rust that sits alongside <code>bloom</code>, <code>apo</code> (Agent Post Office), and <code>second-brain</code>, paired with a mobile-first TypeScript web interface.
+        Before a coding agent interrupts the operator, its harness routes the question through a two-stage escalation gate: deterministic risk tiering followed by a lookup against <code>bloom</code> settled decisions, a quote-grounded preference store modeled on <code>liquid-core</code>, and <code>second-brain</code>.
+        Routine choices resolve automatically or proceed as revertible checkpoints, so only genuine high-risk or ambiguous questions reach the operator in a single Decision Inbox paired with a live Fleet Radar.
+        Every answer you give feeds a gated rule-learning loop that proposes quote-grounded updates to <code>bloom</code> settled decisions, <code>second-brain</code> captures, or agent skills, cutting repeat interruptions so one operator can run larger agent fleets.
+      </p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Before and after comparison of agent supervision">
+          <defs>
+            <marker id="arr-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#71717a" />
+            </marker>
+            <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8" />
+            </marker>
+            <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+            </marker>
+          </defs>
+
+          <!-- BEFORE PANEL -->
+          <rect x="12" y="14" width="404" height="302" rx="10" fill="#faf9f6" stroke="#e4e4e7" stroke-width="1.5" />
+          <text x="28" y="38" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#71717a" letter-spacing="0.06em">BEFORE: CHAT-CENTRIC SUPERVISION</text>
+
+          <!-- Agents -->
+          <rect x="28" y="60" width="110" height="44" rx="7" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.2" />
+          <text x="83" y="80" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="600" fill="#18181b">Agent A</text>
+          <text x="83" y="95" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#71717a">Chat tab 1</text>
+
+          <rect x="28" y="122" width="110" height="44" rx="7" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.2" />
+          <text x="83" y="142" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="600" fill="#18181b">Agent B</text>
+          <text x="83" y="157" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#71717a">Chat tab 2</text>
+
+          <rect x="28" y="184" width="110" height="44" rx="7" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.2" />
+          <text x="83" y="204" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="600" fill="#18181b">Agent C</text>
+          <text x="83" y="219" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#71717a">Chat tab 3</text>
+
+          <!-- Operator bottleneck -->
+          <rect x="242" y="96" width="154" height="96" rx="8" fill="#fef2f2" stroke="#ef4444" stroke-width="1.5" />
+          <text x="319" y="122" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#991b1b">Operator</text>
+          <text x="319" y="142" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#7f1d1d">Polls scattered chats</text>
+          <text x="319" y="158" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#7f1d1d">Answers small calls</text>
+          <text x="319" y="174" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#7f1d1d">Rebuilds context</text>
+
+          <!-- Arrows before -->
+          <line x1="138" y1="82" x2="238" y2="120" stroke="#71717a" stroke-width="1.4" marker-end="url(#arr-gray)" />
+          <line x1="138" y1="144" x2="238" y2="144" stroke="#71717a" stroke-width="1.4" marker-end="url(#arr-gray)" />
+          <line x1="138" y1="206" x2="238" y2="168" stroke="#71717a" stroke-width="1.4" marker-end="url(#arr-gray)" />
+          <text x="188" y="136" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#52525b">micro-questions</text>
+
+          <!-- Dead-end note -->
+          <rect x="28" y="250" width="368" height="48" rx="7" fill="#ffffff" stroke="#e4e4e7" stroke-dasharray="4 3" />
+          <text x="212" y="271" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#52525b">Answers stay trapped in chat transcripts</text>
+          <text x="212" y="287" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#71717a">More agents multiply interruptions linearly</text>
+
+          <!-- AFTER PANEL -->
+          <rect x="434" y="14" width="434" height="302" rx="10" fill="#faf9f6" stroke="#10b981" stroke-width="1.5" />
+          <text x="450" y="38" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#065f46" letter-spacing="0.06em">AFTER: AUTONOMY AND DECISION LAYER</text>
+
+          <!-- Fleet -->
+          <rect x="450" y="64" width="102" height="58" rx="7" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.2" />
+          <text x="501" y="88" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="600" fill="#18181b">Agent Fleet</text>
+          <text x="501" y="105" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#71717a">via apo + bloom</text>
+
+          <!-- Gate -->
+          <rect x="588" y="56" width="124" height="74" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5" />
+          <text x="650" y="79" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#065f46">Escalation Gate</text>
+          <text x="650" y="96" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#047857">Risk tiers + lookup</text>
+          <text x="650" y="111" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#047857">(bloom, Taste, SB)</text>
+
+          <!-- Auto-resolved loop -->
+          <path d="M 622 130 C 622 162, 501 162, 501 126" fill="none" stroke="#059669" stroke-width="1.5" marker-end="url(#arr-green)" />
+          <text x="560" y="168" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#047857">Tier 0/1 &amp; grounded hits</text>
+          <text x="560" y="182" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#047857">auto-continue</text>
+
+          <!-- Arrow Fleet -> Gate -->
+          <line x1="552" y1="93" x2="584" y2="93" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#arr-blue)" />
+
+          <!-- Decision Inbox -->
+          <rect x="748" y="60" width="106" height="66" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5" />
+          <text x="801" y="83" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#1e3a8a">Decision Inbox</text>
+          <text x="801" y="99" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#1d4ed8">&amp; Fleet Radar</text>
+          <text x="801" y="114" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#52525b">Tier 2 only</text>
+
+          <line x1="712" y1="93" x2="744" y2="93" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#arr-blue)" />
+          <text x="728" y="84" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9.5" fill="#1d4ed8">T2</text>
+
+          <!-- Gated Promoter -->
+          <rect x="588" y="218" width="266" height="74" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" />
+          <text x="721" y="241" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#92400e">Gated Rule &amp; Skill Promoter</text>
+          <text x="721" y="259" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#78350f">Quote-grounded candidates from replies</text>
+          <text x="721" y="275" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#78350f">1-tap promote to bloom, second-brain, skills</text>
+
+          <!-- Arrow Inbox -> Promoter -> Gate -->
+          <path d="M 801 126 L 801 214" fill="none" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#arr-blue)" />
+          <text x="831" y="176" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#1d4ed8">answers</text>
+
+          <path d="M 650 218 L 650 134" fill="none" stroke="#059669" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arr-green)" />
+          <text x="706" y="196" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#047857">fewer future asks</text>
+        </svg>
+        <figcaption>
+          <strong>Look at the middle loop on the right:</strong> the Escalation Gate absorbs routine work and previously answered calls before they reach the operator, and human answers feed back into the gate instead of dying in chat transcripts.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 2. WHY -->
+    <!-- ============================================================ -->
+    <section id="why">
+      <h2>2. Why</h2>
+
+      <h3>The need</h3>
+      <p>
+        Scaling autonomous coding work today stalls on operator decision fatigue rather than raw model capability.
+        Agents pause on small product, style, and implementation calls, and each answer stays buried inside a single chat session.
+        When more agents run in parallel, interruptions grow with fleet size, and the operator spends their attention hunting through terminals to see who is blocked and who is healthy.
+      </p>
+
+      <h3>Why now</h3>
+      <p>
+        The three underlying planes already exist and work independently: <code>bloom</code> tracks issues, claims, and settled decisions; <code>apo</code> handles multi-machine agent messaging, presence, and halts; and <code>second-brain</code> indexes curated product and engineering knowledge.
+        Separately, <code>liquid-core</code> already defines quote-grounded preference scoping (<code>user &lt; context &lt; session</code>), explicit superseding, and guarded UI physics.
+        Connecting these pieces into an autonomy gate first removes the decision-fatigue ceiling before ramping up agent count on larger projects, where raw visibility and triage would otherwise break down.
+      </p>
+
+      <div class="callout">
+        <strong>Missing numbers:</strong> We have not measured baseline or target numbers yet (current concurrent agents, target fleet size, interruptions per hour, or unattended run duration). This section uses a qualitative benefits table instead of inventing estimates; all concrete targets live in <a href="#open-questions">Section 6 (Open questions)</a>.
+      </div>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width: 22%;">Area</th>
+            <th style="width: 38%;">Benefit</th>
+            <th style="width: 40%;">Evidence</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Engineering clarity</strong></td>
+            <td>Keeps one clear owner per plane instead of building a fourth database of tasks, chats, and notes.</td>
+            <td><code>bloom</code> already owns work state and human coordination tags; <code>apo</code> already owns live sessions, structured messages, and halts; <code>second-brain</code> already owns curated knowledge.</td>
+          </tr>
+          <tr>
+            <td><strong>Evolvability</strong></td>
+            <td>Every human answer compounds into reusable project decisions, preference rules, or atomic skill patches.</td>
+            <td>Practitioner feedback loops and prior <code>second-brain</code> research on skill evolution show that auditing human escalations into gated rule updates reduces repeat failure modes without unvalidated prompt drift.</td>
+          </tr>
+          <tr>
+            <td><strong>Operator throughput</strong></td>
+            <td>Cuts low-value interruptions and collapses multi-agent monitoring into one mobile-friendly queue and status view.</td>
+            <td>Industry telemetry and builder reports show high approval fatigue when agents ask routine questions; separating autonomous Tier 0/1 execution from Tier 2 decisions protects human attention for real product calls.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="table-caption">
+        <strong>What to notice:</strong> autonomy comes first (reducing how often agents interrupt) so that the triage interface remains small enough to work on a phone as the fleet grows.
+      </p>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 3. DESIGN -->
+    <!-- ============================================================ -->
+    <section id="design">
+      <h2>3. Design</h2>
+
+      <h3>Architecture</h3>
+      <p>
+        The design introduces one new backend component, the <strong>Decision Service</strong> (written as a Rust binary matching <code>apo</code>), and one thin mobile-first web client in TypeScript.
+        <code>bloom</code>, <code>apo</code>, and <code>second-brain</code> remain authoritative for their existing domains.
+        <code>apo</code> gains only a typed decision-request message kind over its existing structured message support so escalations travel on the same audited, taint-tracked transport as agent-to-agent messages.
+      </p>
+      <p>
+        Inside the Rust Decision Service, three logical modules handle the autonomy loop:
+      </p>
+      <ul>
+        <li><strong>Escalation Gate:</strong> enforces risk tiering (Tier 0 auto-act and log; Tier 1 act on best guess and emit a revertible checkpoint card; Tier 2 block and request a decision) and runs the pre-escalation lookup across <code>bloom</code> settled decisions, the Taste &amp; Rule Store, and <code>second-brain</code>.</li>
+        <li><strong>Taste &amp; Rule Store:</strong> implements the <code>liquid-core</code> preference model in Rust, enforcing <code>user &lt; context &lt; session</code> scope precedence, verbatim quote verification against source replies, recency decay, and lossless superseding when preferences change.</li>
+        <li><strong>Rule Promoter:</strong> extracts quote-grounded <code>candidate</code> rules from operator replies and Tier-1 overrides, then surfaces them as one-tap Ghost Proposals rather than allowing agents to rewrite skills or project rules silently.</li>
+      </ul>
+      <p>
+        The TypeScript web interface connects over Tailscale and renders three fixed views: <strong>Decision Inbox</strong> (unified queue of <code>apo</code> approvals, Tier-2 decision cards, and <code>bloom</code> <code>decision</code>/<code>review</code> tags), <strong>Fleet Radar</strong> (live <code>apo</code> peers joined with claimed <code>bloom</code> issues plus a halt switch), and <strong>Proposed Rules</strong> (ghost queue for promoting learned taste).
+        The UI uses <code>liquid-core</code> only for guarded attention physics (folding quiet projects, ranking noisy blockers, pinning active work, and LIFO undo), never for rearranging action buttons mid-triage.
+      </p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 880 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Component architecture diagram with ten nodes">
+          <defs>
+            <marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#52525b" />
+            </marker>
+            <marker id="a-new" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+            </marker>
+            <marker id="a-ui" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8" />
+            </marker>
+          </defs>
+
+          <!-- Legend -->
+          <rect x="20" y="14" width="14" height="14" rx="3" fill="#ffffff" stroke="#a1a1aa" stroke-width="1.3" />
+          <text x="40" y="25" font-family="-apple-system, sans-serif" font-size="11.5" fill="#52525b">Existing component</text>
+          <rect x="172" y="14" width="14" height="14" rx="3" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5" />
+          <text x="192" y="25" font-family="-apple-system, sans-serif" font-size="11.5" fill="#065f46">New Rust service component</text>
+          <rect x="378" y="14" width="14" height="14" rx="3" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5" />
+          <text x="398" y="25" font-family="-apple-system, sans-serif" font-size="11.5" fill="#1e3a8a">New TypeScript UI component</text>
+
+          <!-- Rust boundary box -->
+          <rect x="330" y="54" width="322" height="222" rx="12" fill="#f0fdf4" fill-opacity="0.55" stroke="#10b981" stroke-width="1.2" stroke-dasharray="5 4" />
+          <text x="346" y="74" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#065f46" letter-spacing="0.05em">RUST DECISION SERVICE BOUNDARY</text>
+
+          <!-- 1. Coding Agents -->
+          <rect x="20" y="86" width="124" height="58" rx="8" fill="#ffffff" stroke="#a1a1aa" stroke-width="1.4" />
+          <text x="82" y="111" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="650" fill="#18181b">Coding Agents</text>
+          <text x="82" y="128" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#71717a">Claude / Antigravity</text>
+
+          <!-- 2. Agent Harness -->
+          <rect x="178" y="86" width="126" height="58" rx="8" fill="#ffffff" stroke="#a1a1aa" stroke-width="1.4" />
+          <text x="241" y="111" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="650" fill="#18181b">Agent Harness</text>
+          <text x="241" y="128" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#71717a">Risk gate + ask_decision</text>
+
+          <!-- 3. Escalation Gate (Decision Service) -->
+          <rect x="348" y="86" width="142" height="58" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.6" />
+          <text x="419" y="111" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#065f46">Decision Service</text>
+          <text x="419" y="128" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#047857">Escalation resolver (Rust)</text>
+
+          <!-- 4. Taste & Rule Store -->
+          <rect x="348" y="196" width="142" height="62" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.6" />
+          <text x="419" y="222" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#065f46">Taste &amp; Rule Store</text>
+          <text x="419" y="239" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#047857">Quote-grounded scopes</text>
+
+          <!-- 5. Rule Promoter -->
+          <rect x="514" y="196" width="122" height="62" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.6" />
+          <text x="575" y="222" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#065f46">Rule Promoter</text>
+          <text x="575" y="239" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#047857">Gated skill / rule sync</text>
+
+          <!-- 6. Inbox & Radar UI -->
+          <rect x="694" y="86" width="166" height="64" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6" />
+          <text x="777" y="111" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#1e3a8a">Inbox &amp; Radar UI</text>
+          <text x="777" y="128" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#1d4ed8">TypeScript + liquid-core</text>
+
+          <!-- 7. Human Operator -->
+          <rect x="694" y="196" width="166" height="62" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.4" />
+          <text x="777" y="222" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="650" fill="#18181b">Human Operator</text>
+          <text x="777" y="239" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#71717a">Mobile / Desktop (Tailscale)</text>
+
+          <!-- 8. apo Hub -->
+          <rect x="52" y="330" width="196" height="62" rx="8" fill="#ffffff" stroke="#a1a1aa" stroke-width="1.4" />
+          <text x="150" y="356" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="650" fill="#18181b">apo Hub (Rust)</text>
+          <text x="150" y="373" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#71717a">Messaging, SSE, presence, halts</text>
+
+          <!-- 9. bloom -->
+          <rect x="314" y="330" width="212" height="62" rx="8" fill="#ffffff" stroke="#a1a1aa" stroke-width="1.4" />
+          <text x="420" y="356" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="650" fill="#18181b">bloom Workbench</text>
+          <text x="420" y="373" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#71717a">Issues, claims, settled decisions</text>
+
+          <!-- 10. second-brain -->
+          <rect x="592" y="330" width="224" height="62" rx="8" fill="#ffffff" stroke="#a1a1aa" stroke-width="1.4" />
+          <text x="704" y="356" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="650" fill="#18181b">second-brain</text>
+          <text x="704" y="373" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#71717a">Curated knowledge search &amp; capture</text>
+
+          <!-- Connections -->
+          <!-- Agents <-> Harness -->
+          <line x1="144" y1="115" x2="174" y2="115" stroke="#52525b" stroke-width="1.4" marker-end="url(#a-ink)" />
+          <!-- Harness -> Decision Service -->
+          <line x1="304" y1="115" x2="344" y2="115" stroke="#059669" stroke-width="1.5" marker-end="url(#a-new)" />
+          <!-- Harness -> apo -->
+          <path d="M 218 144 L 218 242 L 150 242 L 150 326" fill="none" stroke="#52525b" stroke-width="1.3" marker-end="url(#a-ink)" />
+          <text x="140" y="288" text-anchor="end" font-family="-apple-system, sans-serif" font-size="10" fill="#71717a">peer msgs</text>
+
+          <!-- Decision Service <-> Taste Store -->
+          <line x1="419" y1="144" x2="419" y2="192" stroke="#059669" stroke-width="1.5" marker-end="url(#a-new)" />
+          <!-- Decision Service -> Inbox UI -->
+          <line x1="490" y1="115" x2="690" y2="115" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#a-ui)" />
+          <text x="590" y="107" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#1d4ed8">cards, radar, SSE</text>
+
+          <!-- Operator <-> Inbox UI -->
+          <line x1="777" y1="196" x2="777" y2="154" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#a-ui)" />
+          <text x="826" y="178" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#1d4ed8">1-tap / reply</text>
+
+          <!-- Inbox UI -> Rule Promoter -->
+          <path d="M 694 134 L 575 134 L 575 192" fill="none" stroke="#059669" stroke-width="1.4" marker-end="url(#a-new)" />
+          <text x="646" y="150" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#047857">approvals</text>
+
+          <!-- Rule Promoter -> Taste Store -->
+          <line x1="514" y1="227" x2="494" y2="227" stroke="#059669" stroke-width="1.4" marker-end="url(#a-new)" />
+
+          <!-- Decision Service -> apo (SSE & replies) -->
+          <path d="M 366 144 L 366 174 L 262 174 L 262 300 L 188 300 L 188 326" fill="none" stroke="#059669" stroke-width="1.3" marker-end="url(#a-new)" />
+          <text x="270" y="294" text-anchor="start" font-family="-apple-system, sans-serif" font-size="10" fill="#047857">control SSE / halt</text>
+
+          <!-- Taste / Decision Service -> bloom -->
+          <path d="M 419 258 L 419 326" fill="none" stroke="#059669" stroke-width="1.4" marker-end="url(#a-new)" />
+          <text x="427" y="302" font-family="-apple-system, sans-serif" font-size="10" fill="#047857">brief / tags / decisions</text>
+
+          <!-- Rule Promoter / Decision Service -> second-brain -->
+          <path d="M 596 258 L 596 300 L 656 300 L 656 326" fill="none" stroke="#059669" stroke-width="1.4" marker-end="url(#a-new)" />
+          <text x="656" y="293" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#047857">search &amp; capture</text>
+        </svg>
+        <figcaption>
+          <strong>Look at the Rust boundary in the center:</strong> the new Decision Service reads and writes across <code>apo</code>, <code>bloom</code>, and <code>second-brain</code> without replacing any of their stores, and exposes one thin mobile-first surface to the operator.
+        </figcaption>
+      </figure>
+
+      <h3>Happy path</h3>
+      <p>
+        When an agent encounters a decision on a claimed <code>bloom</code> issue, the harness classifies the risk tier first.
+        Tier 0 actions (reversible, local, and verifiable by deterministic tests or linters) execute without calling the Decision Service.
+        Tier 1 and Tier 2 questions call <code>ask_decision</code>: the Decision Service checks <code>bloom</code> settled decisions, active <code>Taste &amp; Rule Store</code> rules (<code>session &gt; project &gt; user</code>), and <code>second-brain</code>.
+        If a grounded rule resolves the question, the agent receives the answer immediately and keeps running.
+        Only an ungrounded Tier 2 ambiguity creates a structured Decision Card in <code>apo</code>, tags the <code>bloom</code> issue, and alerts the operator; once answered, the service unblocks the agent and queues a quote-grounded candidate rule for optional promotion.
+      </p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 880 490" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sequence diagram for grounded autonomy shortcut and Tier 2 escalation loop">
+          <defs>
+            <marker id="s-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#3f3f46" />
+            </marker>
+            <marker id="s-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+            </marker>
+            <marker id="s-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8" />
+            </marker>
+          </defs>
+
+          <!-- Lifeline Headers (6 columns: x = 80, 224, 376, 524, 668, 804) -->
+          <g font-family="-apple-system, sans-serif" font-size="11.5" font-weight="650" text-anchor="middle">
+            <rect x="20" y="14" width="120" height="36" rx="6" fill="#ffffff" stroke="#a1a1aa" stroke-width="1.3" />
+            <text x="80" y="36" fill="#18181b">Agent + Harness</text>
+
+            <rect x="164" y="14" width="120" height="36" rx="6" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5" />
+            <text x="224" y="36" fill="#065f46">Decision Service</text>
+
+            <rect x="306" y="14" width="140" height="36" rx="6" fill="#ffffff" stroke="#a1a1aa" stroke-width="1.3" />
+            <text x="376" y="36" fill="#18181b">bloom / Taste / SB</text>
+
+            <rect x="468" y="14" width="112" height="36" rx="6" fill="#ffffff" stroke="#a1a1aa" stroke-width="1.3" />
+            <text x="524" y="36" fill="#18181b">apo Hub</text>
+
+            <rect x="612" y="14" width="112" height="36" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5" />
+            <text x="668" y="36" fill="#1e3a8a">Inbox UI</text>
+
+            <rect x="752" y="14" width="104" height="36" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.3" />
+            <text x="804" y="36" fill="#18181b">Operator</text>
+          </g>
+
+          <!-- Lifelines -->
+          <g stroke="#d4d4d8" stroke-width="1.2" stroke-dasharray="4 4">
+            <line x1="80" y1="50" x2="80" y2="472" />
+            <line x1="224" y1="50" x2="224" y2="472" />
+            <line x1="376" y1="50" x2="376" y2="472" />
+            <line x1="524" y1="50" x2="524" y2="472" />
+            <line x1="668" y1="50" x2="668" y2="472" />
+            <line x1="804" y1="50" x2="804" y2="472" />
+          </g>
+
+          <!-- Step 1: ask_decision -->
+          <line x1="80" y1="78" x2="220" y2="78" stroke="#3f3f46" stroke-width="1.4" marker-end="url(#s-arr)" />
+          <text x="150" y="71" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#18181b">1. ask_decision (Tier 1/2)</text>
+
+          <!-- Step 2: Lookup -->
+          <line x1="224" y1="106" x2="372" y2="106" stroke="#3f3f46" stroke-width="1.4" marker-end="url(#s-arr)" />
+          <text x="300" y="99" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#18181b">2. query decisions, taste, notes</text>
+
+          <line x1="376" y1="130" x2="228" y2="130" stroke="#3f3f46" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#s-arr)" />
+          <text x="300" y="124" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#52525b">cited evidence or miss</text>
+
+          <!-- ALT BLOCK 1: Grounded Hit -->
+          <rect x="34" y="148" width="820" height="62" rx="6" fill="#ecfdf5" fill-opacity="0.5" stroke="#10b981" stroke-width="1.2" />
+          <rect x="34" y="148" width="194" height="20" rx="4" fill="#10b981" />
+          <text x="42" y="162" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff">ALT: GROUNDED MATCH FOUND</text>
+
+          <line x1="224" y1="190" x2="84" y2="190" stroke="#059669" stroke-width="1.6" marker-end="url(#s-green)" />
+          <text x="154" y="183" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="600" fill="#065f46">return cited answer (agent continues)</text>
+          <text x="560" y="192" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#047857">Operator is never interrupted</text>
+
+          <!-- ALT BLOCK 2: Tier 2 Escalation -->
+          <rect x="34" y="222" width="820" height="238" rx="6" fill="#eff6ff" fill-opacity="0.35" stroke="#1d4ed8" stroke-width="1.2" />
+          <rect x="34" y="222" width="218" height="20" rx="4" fill="#1d4ed8" />
+          <text x="42" y="236" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff">ELSE: NO MATCH (TIER 2 ESCALATION)</text>
+
+          <!-- 3. Post card to apo + tag bloom -->
+          <line x1="224" y1="264" x2="520" y2="264" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#s-blue)" />
+          <text x="372" y="257" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#1e3a8a">3. send decision_request + tag bloom issue</text>
+
+          <!-- 4. Push to Inbox UI -> Operator -->
+          <line x1="524" y1="292" x2="664" y2="292" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#s-blue)" />
+          <text x="594" y="285" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#1e3a8a">SSE card event</text>
+
+          <line x1="668" y1="316" x2="800" y2="316" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#s-blue)" />
+          <text x="734" y="309" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#1e3a8a">4. alert on phone</text>
+
+          <!-- 5. Operator replies -->
+          <line x1="804" y1="346" x2="672" y2="346" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#s-blue)" />
+          <text x="736" y="339" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="600" fill="#1e3a8a">5. 1-tap choice / reply</text>
+
+          <!-- 6. Dispatch reply + untag bloom + wake agent -->
+          <line x1="668" y1="372" x2="228" y2="372" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#s-blue)" />
+          <text x="448" y="365" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#1e3a8a">6. resolve card, untag bloom, dispatch apo reply</text>
+
+          <line x1="224" y1="398" x2="84" y2="398" stroke="#059669" stroke-width="1.5" marker-end="url(#s-green)" />
+          <text x="154" y="391" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#065f46">7. agent resumes via apo</text>
+
+          <!-- 8. Extract & Ghost Proposal -->
+          <line x1="224" y1="424" x2="372" y2="424" stroke="#059669" stroke-width="1.4" marker-end="url(#s-green)" />
+          <text x="298" y="417" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#065f46">8. store quote-grounded candidate</text>
+
+          <line x1="224" y1="448" x2="664" y2="448" stroke="#059669" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#s-green)" />
+          <text x="444" y="442" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#065f46">9. queue Ghost Proposal (1-tap promote to bloom / SB / skill)</text>
+        </svg>
+        <figcaption>
+          <strong>Look at the top green band versus the blue band below it:</strong> every promoted rule turns a future blue escalation into a green shortcut that never pages the operator.
+        </figcaption>
+      </figure>
+
+      <h3>Failure modes</h3>
+      <p>
+        Every external service in the escalation path must fail safely without deadlocking agents or silently weakening guardrails.
+        The diagram below shows how the four primary failure branches degrade, followed by the full dependency matrix.
+      </p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 880 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Failure mode decision flowchart across four failure branches">
+          <defs>
+            <marker id="f-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#52525b" />
+            </marker>
+            <marker id="f-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309" />
+            </marker>
+            <marker id="f-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626" />
+            </marker>
+          </defs>
+
+          <!-- Column 1: Triggers -->
+          <text x="20" y="24" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#71717a" letter-spacing="0.06em">FAILURE CONDITION</text>
+          <text x="304" y="24" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#71717a" letter-spacing="0.06em">SYSTEM RESPONSE</text>
+          <text x="616" y="24" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#71717a" letter-spacing="0.06em">OPERATOR / AGENT OUTCOME</text>
+
+          <!-- Branch 1: second-brain down -->
+          <rect x="20" y="42" width="234" height="58" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4" />
+          <text x="137" y="66" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="650" fill="#92400e">1. second-brain slow / down</text>
+          <text x="137" y="83" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#78350f">Lookup timeout during gate</text>
+
+          <line x1="254" y1="71" x2="298" y2="71" stroke="#b45309" stroke-width="1.4" marker-end="url(#f-warn)" />
+
+          <rect x="304" y="42" width="262" height="58" rx="7" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.3" />
+          <text x="435" y="66" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#18181b">Skip SB; resolve via bloom + Taste Store</text>
+          <text x="435" y="83" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#52525b">Escalate to Tier 2 card if still unresolved</text>
+
+          <line x1="566" y1="71" x2="610" y2="71" stroke="#52525b" stroke-width="1.4" marker-end="url(#f-arr)" />
+
+          <rect x="616" y="42" width="244" height="58" rx="7" fill="#faf9f6" stroke="#d4d4d8" stroke-width="1.2" />
+          <text x="738" y="66" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#18181b">Card shows "SB unavailable" badge</text>
+          <text x="738" y="83" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#52525b">Work never blocks on knowledge index</text>
+
+          <!-- Branch 2: Decision Service down -->
+          <rect x="20" y="118" width="234" height="58" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4" />
+          <text x="137" y="142" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="650" fill="#92400e">2. Decision Service offline</text>
+          <text x="137" y="159" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#78350f">ask_decision endpoint unreachable</text>
+
+          <line x1="254" y1="147" x2="298" y2="147" stroke="#b45309" stroke-width="1.4" marker-end="url(#f-warn)" />
+
+          <rect x="304" y="118" width="262" height="58" rx="7" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.3" />
+          <text x="435" y="142" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#18181b">Harness falls back to bloom + apo</text>
+          <text x="435" y="159" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#52525b">Tags bloom issue &amp; sends raw apo msg</text>
+
+          <line x1="566" y1="147" x2="610" y2="147" stroke="#52525b" stroke-width="1.4" marker-end="url(#f-arr)" />
+
+          <rect x="616" y="118" width="244" height="58" rx="7" fill="#faf9f6" stroke="#d4d4d8" stroke-width="1.2" />
+          <text x="738" y="142" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#18181b">UI banner shows offline state</text>
+          <text x="738" y="159" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#52525b">Operator unblocks via apo / bloom CLI</text>
+
+          <!-- Branch 3: Bad rule extraction -->
+          <rect x="20" y="194" width="234" height="58" rx="7" fill="#fef2f2" stroke="#ef4444" stroke-width="1.4" />
+          <text x="137" y="218" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="650" fill="#991b1b">3. Hallucinated rule extraction</text>
+          <text x="137" y="235" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#7f1d1d">Extractor invents or twists reply</text>
+
+          <line x1="254" y1="223" x2="298" y2="223" stroke="#dc2626" stroke-width="1.4" marker-end="url(#f-red)" />
+
+          <rect x="304" y="194" width="262" height="58" rx="7" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.3" />
+          <text x="435" y="218" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#18181b">Deterministic quote check rejects it</text>
+          <text x="435" y="235" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#52525b">Valid rules still wait at Ghost Proposal</text>
+
+          <line x1="566" y1="223" x2="610" y2="223" stroke="#52525b" stroke-width="1.4" marker-end="url(#f-arr)" />
+
+          <rect x="616" y="194" width="244" height="58" rx="7" fill="#faf9f6" stroke="#d4d4d8" stroke-width="1.2" />
+          <text x="738" y="218" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#18181b">Zero silent taste corruption</text>
+          <text x="738" y="235" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#52525b">Operator can supersede or LIFO undo</text>
+
+          <!-- Branch 4: Runaway Tier 0/1 agent -->
+          <rect x="20" y="270" width="234" height="58" rx="7" fill="#fef2f2" stroke="#ef4444" stroke-width="1.4" />
+          <text x="137" y="294" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="650" fill="#991b1b">4. Runaway Tier 0/1 agent</text>
+          <text x="137" y="311" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#7f1d1d">Wrong guess or stuck retry loop</text>
+
+          <line x1="254" y1="299" x2="298" y2="299" stroke="#dc2626" stroke-width="1.4" marker-end="url(#f-red)" />
+
+          <rect x="304" y="270" width="262" height="58" rx="7" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.3" />
+          <text x="435" y="294" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#18181b">Sensors trip; Tier 1 stays revertible</text>
+          <text x="435" y="311" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#52525b">Escalates to Tier 2 or accepts apo halt</text>
+
+          <line x1="566" y1="299" x2="610" y2="299" stroke="#52525b" stroke-width="1.4" marker-end="url(#f-arr)" />
+
+          <rect x="616" y="270" width="244" height="58" rx="7" fill="#faf9f6" stroke="#d4d4d8" stroke-width="1.2" />
+          <text x="738" y="294" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#18181b">Radar flags stalled / Tier-1 override</text>
+          <text x="738" y="311" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#52525b">1-tap Halt or Revert feeds new rule</text>
+        </svg>
+        <figcaption>
+          <strong>Look at the right column:</strong> no single dependency outage halts the whole workflow, and no failed extraction can mutate live agent behavior without deterministic quote verification and human sign-off.
+        </figcaption>
+      </figure>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width: 24%;">Failure</th>
+            <th style="width: 39%;">What the system does</th>
+            <th style="width: 37%;">What the user sees</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><code>second-brain</code> slow or unreachable</strong></td>
+            <td>Decision Service skips knowledge search after timeout, checks <code>bloom</code> and Taste Store only, and falls back to a Tier-2 card if unresolved.</td>
+            <td>Decision card arrives normally with a "second-brain unavailable" notice so the operator knows notes were not checked.</td>
+          </tr>
+          <tr>
+            <td><strong>Decision Service offline</strong></td>
+            <td>Agent harness falls back directly to <code>bloom</code> human coordination tags and raw <code>apo</code> messaging; <code>bloom</code> and <code>apo</code> keep running independently.</td>
+            <td>Web UI shows a disconnected banner; blocked work remains visible and answerable through <code>apo</code> and <code>bloom</code> directly.</td>
+          </tr>
+          <tr>
+            <td><strong><code>bloom</code> unavailable</strong></td>
+            <td>Decision Service still routes live <code>apo</code> decision cards and Taste Store lookups, queuing any <code>bloom</code> tag or settled-decision sync for retry.</td>
+            <td>Radar shows live <code>apo</code> peers without issue metadata and flags "bloom sync pending" until the connection recovers.</td>
+          </tr>
+          <tr>
+            <td><strong><code>apo</code> Hub unavailable</strong></td>
+            <td>Decision Service cannot wake or halt remote agents; Inbox switches to read-only for live threads while preserving queued rule proposals.</td>
+            <td>Radar marks peers stale and disables live reply dispatch until <code>apo</code> SSE reconnects and resyncs.</td>
+          </tr>
+          <tr>
+            <td><strong>Bad or hallucinated rule extraction</strong></td>
+            <td>Verbatim quote verification rejects ungrounded extractions; valid extractions land as <code>candidate</code> Ghost Proposals rather than live rules.</td>
+            <td>Malformed proposals never appear; if a promoted rule proves wrong later, one tap supersedes or undoes it cleanly.</td>
+          </tr>
+          <tr>
+            <td><strong>Runaway Tier 0/1 agent</strong></td>
+            <td>Deterministic sensors (tests, lint, stuck-loop bounds) halt silent retries and escalate to Tier 2; Tier-1 changes stay isolated on branches or PRs.</td>
+            <td>Fleet Radar highlights the stalled agent or Tier-1 checkpoint with one-tap Halt or Revert, and the override feeds the Rule Promoter.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 4. ALTERNATIVES CONSIDERED -->
+    <!-- ============================================================ -->
+    <section id="alternatives">
+      <h2>4. Alternatives considered</h2>
+
+      <div class="alt-card">
+        <h3>Do nothing (separate terminals, bloom, and apo)</h3>
+        <p>Keep supervising agents inside individual IDE or terminal tabs while checking <code>bloom</code> and <code>apo</code> manually.</p>
+        <p><strong>Rejected because</strong> it leaves decision fatigue untouched: every answer stays locked in one transcript, so scaling agent count multiplies interruptions linearly.</p>
+      </div>
+
+      <div class="alt-card">
+        <h3>Mobile push relay only (Remoko or Telegram bot over apo)</h3>
+        <p>Forward agent questions directly to a phone push notification or chat bot so the operator can reply away from the laptop.</p>
+        <p><strong>Rejected because</strong> moving the same noisy questions to a phone solves location, not volume; without a pre-escalation gate and rule-learning loop, approval fatigue follows you to mobile.</p>
+      </div>
+
+      <div class="alt-card">
+        <h3>Monolithic orchestrator replacing bloom and apo</h3>
+        <p>Build or adopt one all-in-one swarm controller that owns tickets, agent messaging, prompts, and dashboards in a single database.</p>
+        <p><strong>Rejected because</strong> it duplicates working infrastructure you already operate and violates engineering clarity by splitting work state away from <code>bloom</code> and transport security away from <code>apo</code>.</p>
+      </div>
+
+      <div class="alt-card">
+        <h3>Ungated self-modifying skills</h3>
+        <p>Let agents rewrite project instructions or skill files directly whenever they hit a correction or dead end during a run.</p>
+        <p><strong>Rejected because</strong> unvalidated mid-run edits drift, codify one-off workarounds as permanent rules, and lose the provenance needed to undo bad behavior.</p>
+      </div>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Option</th>
+            <th>Cuts interruption rate</th>
+            <th>Mobile triage &amp; radar</th>
+            <th>Preserves bloom / apo ownership</th>
+            <th>Prevents taste / skill drift</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Proposed Decision Layer</strong></td>
+            <td><span class="badge badge-yes">Yes</span></td>
+            <td><span class="badge badge-yes">Yes</span></td>
+            <td><span class="badge badge-yes">Yes</span></td>
+            <td><span class="badge badge-yes">Yes</span></td>
+          </tr>
+          <tr>
+            <td>Do nothing</td>
+            <td><span class="badge badge-no">No</span></td>
+            <td><span class="badge badge-no">No</span></td>
+            <td><span class="badge badge-yes">Yes</span></td>
+            <td><span class="badge badge-partial">Manual</span></td>
+          </tr>
+          <tr>
+            <td>Mobile push relay only</td>
+            <td><span class="badge badge-no">No</span></td>
+            <td><span class="badge badge-partial">Partial</span></td>
+            <td><span class="badge badge-yes">Yes</span></td>
+            <td><span class="badge badge-no">No</span></td>
+          </tr>
+          <tr>
+            <td>Monolithic orchestrator</td>
+            <td><span class="badge badge-partial">Partial</span></td>
+            <td><span class="badge badge-yes">Yes</span></td>
+            <td><span class="badge badge-no">No</span></td>
+            <td><span class="badge badge-partial">Varies</span></td>
+          </tr>
+          <tr>
+            <td>Ungated self-modifying skills</td>
+            <td><span class="badge badge-partial">Short-term</span></td>
+            <td><span class="badge badge-no">No</span></td>
+            <td><span class="badge badge-yes">Yes</span></td>
+            <td><span class="badge badge-no">No</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="table-caption">
+        <strong>What to notice:</strong> only the proposed layer reduces interruption rate while keeping clean ownership boundaries and human-gated skill evolution.
+      </p>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 5. RISKS -->
+    <!-- ============================================================ -->
+    <section id="risks">
+      <h2>5. Risks</h2>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width: 26%;">Risk</th>
+            <th style="width: 34%;">Impact</th>
+            <th style="width: 40%;">Mitigation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Silent product drift on Tier-1 guesses</strong></td>
+            <td>Agents ship code or copy that passes tests but misses product taste, creating rework later.</td>
+            <td>Keep Tier-1 work revertible on feature branches or draft PRs, surface a low-noise Override card, and feed every override directly into the Rule Promoter.</td>
+          </tr>
+          <tr>
+            <td><strong>Stale preferences contradicting new direction</strong></td>
+            <td>Old learned rules steer agents toward outdated product decisions without alerting the operator.</td>
+            <td>Apply <code>liquid-core</code> scope precedence (<code>session &gt; project &gt; user</code>), recency decay, and explicit superseding so new replies replace old rules instead of averaging them.</td>
+          </tr>
+          <tr>
+            <td><strong>Inbox fatigue returning at higher fleet scale</strong></td>
+            <td>Even well-filtered Tier-2 cards overwhelm the operator once many concurrent projects run together.</td>
+            <td>Use <code>liquid-core</code> attention physics (collapsing quiet projects, pinning active priorities, and proposing rule promotions for recurring Tier-2 clusters) plus batch triage.</td>
+          </tr>
+          <tr>
+            <td><strong>Rust and TypeScript logic drift</strong></td>
+            <td>The Rust Taste &amp; Rule Store diverges from TypeScript <code>liquid-core</code> semantics on grounding or superseding.</td>
+            <td>Define a shared JSON conformance test suite between the Rust crate and <code>liquid-core</code>, or keep UI physics strictly separate from backend rule storage.</td>
+          </tr>
+          <tr>
+            <td><strong>Prompt injection via tainted agent threads</strong></td>
+            <td>Untrusted external content inside an <code>apo</code> thread attempts to inject a fake preference rule.</td>
+            <td>Extract candidate rules exclusively from authenticated operator replies and overrides, never from untrusted agent or peer message bodies; preserve <code>apo</code> taint flags on cards.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 6. OPEN QUESTIONS -->
+    <!-- ============================================================ -->
+    <section id="open-questions">
+      <h2>6. Open questions</h2>
+      <ol>
+        <li><strong>Baseline and target metrics:</strong> What are the concrete baseline and target numbers for concurrent active agents, interruptions per hour, and unattended run duration so we can verify whether the autonomy layer works?</li>
+        <li><strong>Candidate-to-live promotion threshold:</strong> Should <code>project</code>-scoped rules always require one-tap Ghost Proposal approval, or graduate automatically after a set count of consistent operator replies?</li>
+        <li><strong>Decay windows and Tier-2 timeouts:</strong> What recency decay intervals should govern <code>session</code>, <code>project</code>, and <code>user</code> rules, and what should an agent do when a Tier-2 Decision Card goes unanswered past its timeout?</li>
+        <li><strong>Tier 0/1 sensor bounds:</strong> What stuck-retry ceiling and deterministic check requirements should force an autonomous loop to stop and escalate to Tier 2?</li>
+        <li><strong>Sharing boundary with <code>liquid-core</code>:</strong> Should the Rust Decision Service reimplement <code>liquid-core</code>'s grounding and ontology rules with shared conformance fixtures, or delegate extraction and validation to a local TypeScript worker?</li>
+        <li><strong>Deployment and mobile push transport:</strong> Should the Decision Service run alongside <code>bloom</code> and <code>apo</code> on <code>hl-mini</code>, and which push transport fits best for iOS or Android alerts over Tailscale (Web Push PWA vs. a lightweight push relay)?</li>
+      </ol>
+    </section>
+
+    <footer>
+      <span>RFC 0001: Autonomy and Decision Layer</span>
+      <span>Self-contained HTML (zero external scripts or network calls)</span>
+    </footer>
+  </main>
+</body>
+</html>

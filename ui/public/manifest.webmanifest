@@ -1,0 +1,9 @@
+{
+  "name": "Decision Gate",
+  "short_name": "dgate",
+  "description": "Mobile decision inbox, fleet radar, and grounded taste rules for coding agents",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f6f8",
+  "theme_color": "#1453b8"
+}

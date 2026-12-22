@@ -1,0 +1,45 @@
+{
+  "normalize_dimension_key": [
+    { "input": " In-Unit Laundry! ", "expected": "in_unit_laundry" },
+    { "input": "Einbauküche", "expected": "einbaukuche" },
+    { "input": "Rez-de-chaussée", "expected": "rez_de_chaussee" },
+    { "input": "Calefacción", "expected": "calefaccion" },
+    { "input": "Ruhige Straße", "expected": "ruhige_strasse" },
+    { "input": "Stateless REST API (No Cookies!)", "expected": "stateless_rest_api_no_cookies" },
+    { "input": "This is a very long dimension key name exceeding thirty six characters", "expected": "this_is_a_very_long_dimension_key_na" }
+  ],
+  "verify_quote": [
+    { "source": "Cats ok, no dogs allowed.", "quote": "no dogs", "expected": true },
+    { "source": "Dedicated office nook", "quote": "no", "expected": false },
+    { "source": "Quiet unit — no street noise", "quote": "unit — no street", "expected": true },
+    { "source": "4th fl walkup", "quote": "elevator building", "expected": false },
+    { "source": "Helle Wohnung mit Einbauküche und Balkon.", "quote": "Einbauküche", "expected": true },
+    { "source": "Appartement meublé au rez-de-chaussée.", "quote": "meublé", "expected": true },
+    { "source": "Appartement meublé au rez-de-chaussée.", "quote": "rez-de-chaussée", "expected": true },
+    { "source": "Piso con calefacción central y ascensor.", "quote": "calefacción", "expected": true },
+    { "source": "Schöne Einbauküche vorhanden.", "quote": "küche", "expected": false },
+    { "source": "Keep the API stateless for now.", "quote": "keep the api   stateless", "expected": true },
+    { "source": "x", "quote": "x", "expected": false }
+  ],
+  "quote_contains_number": [
+    { "quote": "Rent is $2,800/mo", "expected_num": 2800, "expected": true },
+    { "quote": "Budget around 3.5k", "expected_num": 3500, "expected": true },
+    { "quote": "Rent is $2,800/mo", "expected_num": 2500, "expected": false },
+    { "quote": "Warmmiete 1.450 € inkl. Heizung", "expected_num": 1450, "expected": true },
+    { "quote": "Loyer 1 450 € charges comprises", "expected_num": 1450, "expected": true },
+    { "quote": "Warmmiete 1.450,50 €", "expected_num": 1450.5, "expected": true },
+    { "quote": "Wohnfläche ca. 42,5 m²", "expected_num": 42.5, "expected": true },
+    { "quote": "Budget max 1,5k warm", "expected_num": 1500, "expected": true },
+    { "quote": "Warmmiete 1.450 €", "expected_num": 1200, "expected": false },
+    { "quote": "Cap retries at 3 attempts max", "expected_num": 3, "expected": true }
+  ],
+  "recency_factor": [
+    { "age_actions": 0, "age_ms": 0, "scope": "session", "expected": 1.0 },
+    { "age_actions": 6, "age_ms": 0, "scope": "session", "expected": 0.5 },
+    { "age_actions": 200, "age_ms": 0, "scope": "session", "expected": 0.0 },
+    { "age_actions": 20, "age_ms": 0, "scope": "context", "expected": 0.5 },
+    { "age_actions": 500, "age_ms": 0, "scope": "context", "expected": 0.12 },
+    { "age_actions": 80, "age_ms": 0, "scope": "user", "expected": 0.5 },
+    { "age_actions": 1000, "age_ms": 0, "scope": "user", "expected": 0.35 }
+  ]
+}

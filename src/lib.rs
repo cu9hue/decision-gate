@@ -1,0 +1,10 @@
+pub mod clients;
+pub mod config;
+pub mod db;
+pub mod gate;
+pub mod llm;
+pub mod mcp;
+pub mod outbox;
+pub mod server;
+pub mod taste;
+pub mod telegram_bot;
